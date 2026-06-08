@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QR Maker Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="logo-box">
+                <div class="logo-icon">QR</div>
+                <div>
+                    <h2>QR Maker</h2>
+                    <p>URL dashboard</p>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <a href="#" class="active"><span>01</span> Dashboard</a>
+                <a href="#generator"><span>02</span> Generate QR</a>
+                <a href="#library"><span>03</span> QR Library</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Supported formats</p>
+                <div class="format-tags">
+                    <span>PNG</span>
+                    <span>JPG</span>
+                    <span>SVG</span>
+                    <span>WEBP</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <section class="hero-panel">
+                <div class="hero-copy">
+                    <span class="eyebrow">QR URL Maker</span>
+                    <h1>Create clean QR codes in seconds</h1>
+                    <p>Paste one URL or a whole batch, choose the format, then preview and download every QR code from one friendly dashboard.</p>
+
+                    <div class="hero-actions">
+                        <a href="#generator" class="primary-btn">Start Generating</a>
+                        <a href="#library" class="ghost-btn">View Library</a>
+                    </div>
+                </div>
+
+                <div class="hero-preview" aria-hidden="true">
+                    <div class="mini-qr">
+                        <span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <div>
+                        <strong>{{ stats.total }}</strong>
+                        <p>Total QR codes generated</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total QR Codes</span>
+                    <strong>{{ stats.total }}</strong>
+                    <p>Ready in your library</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">PNG</span>
+                    <strong>{{ stats.png }}</strong>
+                    <p>Best for quick sharing</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">JPG</span>
+                    <strong>{{ stats.jpg }}</strong>
+                    <p>Compatible everywhere</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">SVG / WEBP</span>
+                    <strong>{{ stats.svg + stats.webp }}</strong>
+                    <p>Sharp and web-ready</p>
+                </div>
+            </section>
+
+            <section class="content-grid">
+
+                <div class="panel generator-panel" id="generator">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Generate QR Codes</h2>
+                            <p>Paste one or more URLs below, one per line or separated by commas.</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" class="qr-form">
+                        <label for="urls">URLs</label>
+
+                        <textarea
+                            id="urls"
+                            name="urls"
+                            placeholder="https://example.com&#10;https://github.com&#10;openai.com"
+                        ></textarea>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="format">Export Format</label>
+
+                                <select id="format" name="format">
+                                    {% for format in allowed_formats %}
+                                        <option value="{{ format }}" {% if selected_format == format %}selected{% endif %}>
+                                            {{ format.upper() }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <button type="submit" class="primary-btn">
+                                Generate QR
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel info-panel">
+                    <h2>How it works</h2>
+
+                    <div class="info-step">
+                        <span>1</span>
+                        <p>Paste a website URL into the form.</p>
+                    </div>
+
+                    <div class="info-step">
+                        <span>2</span>
+                        <p>Select your preferred image format.</p>
+                    </div>
+
+                    <div class="info-step">
+                        <span>3</span>
+                        <p>Generate, preview, and download your QR image.</p>
+                    </div>
+
+                    <div class="tip-box">
+                        <strong>Tip:</strong>
+                        You can paste multiple URLs using one URL per line or separate them with commas.
+                    </div>
+
+                    <form method="POST" action="{{ url_for('clear_qr_history') }}">
+                        <button type="submit" class="danger-btn">
+                            Clear History
+                        </button>
+                    </form>
+                </div>
+
+            </section>
+
+            {% if errors %}
+                <section class="error-section">
+                    <h2>Errors</h2>
+
+                    {% for error in errors %}
+                        <div class="error-box">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+
+            <section class="panel library-panel" id="library">
+                <div class="panel-header">
+                    <div>
+                        <h2>QR Code Library</h2>
+                        <p>Your generated QR images appear here with quick open and download actions.</p>
+                    </div>
+                </div>
+
+                {% if records %}
+                    <div class="qr-grid">
+                        {% for item in records %}
+                            <article class="qr-card">
+                                <div class="qr-preview">
+                                    <img src="{{ item.image }}" alt="QR Code">
+                                </div>
+
+                                <div class="qr-card-body">
+                                    <div class="qr-card-top">
+                                        <span class="format-badge">
+                                            {{ item.format.upper() }}
+                                        </span>
+
+                                        <span class="date-text">
+                                            {{ item.created_at }}
+                                        </span>
+                                    </div>
+
+                                    <p class="url-text">
+                                        {{ item.url }}
+                                    </p>
+
+                                    <div class="card-actions">
+                                        <a href="{{ item.image }}" target="_blank" class="secondary-link">
+                                            Open
+                                        </a>
+
+                                        <a href="{{ item.download }}" class="download-link">
+                                            Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">QR</div>
+                        <h3>No QR codes yet</h3>
+                        <p>Generate your first QR code using the form above.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>

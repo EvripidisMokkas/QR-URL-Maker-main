@@ -1,0 +1,30 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Flask files
+instance/
+
+# Environment variables
+.env
+
+# Generated QR code images
+static/qrcodes/*
+!static/qrcodes/.gitkeep
+
+# Local data records
+data/*
+!data/.gitkeep
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
